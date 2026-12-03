@@ -43,7 +43,7 @@ jobs:
       run: npx playwright install --with-deps chromium
 
     - name: Install allurectl
-      uses: allure-framework/setup-allurectl@v1
+      uses: allure-framework/setup-allurectl@v1.0.3
       with:
         allure-endpoint: ${{ env.ALLURE_ENDPOINT }}
         allure-token: ${{ env.ALLURE_TOKEN }}
