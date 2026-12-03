@@ -1,4 +1,5 @@
 import {PlaywrightTestConfig, devices} from '@playwright/test';
+import * as os from 'node:os';
 
 
 const config: PlaywrightTestConfig = {
@@ -15,7 +16,12 @@ const config: PlaywrightTestConfig = {
       "allure-playwright",
       {
         resultsDir: "allure-results",
+        environmentInfo: {
+          os_platform: os.platform(),
+          os_release: os.release(),
+          node_version: process.version,
       },
+    },
     ],
   ],
 
