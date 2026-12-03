@@ -22,6 +22,7 @@ env:
   ALLURE_RESULTS: allure-results
   ALLURE_LAUNCH_NAME: "${{ github.workflow }} #${{ github.run_number }} (${{ github.ref_name }})"
   ALLURE_LAUNCH_TAGS: "github, playwright, ${{ github.ref_name }}"
+  ALLURE_GIT_FLOW: true
 
 jobs:
   test:
