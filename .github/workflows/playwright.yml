@@ -5,7 +5,6 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    # Allure TestOps passes these when it triggers a run, so results land in the right launch
     inputs:
       ALLURE_JOB_RUN_ID:
         description: "Allure TestOps job run ID (set by TestOps)"
