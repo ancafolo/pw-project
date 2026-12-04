@@ -1,7 +1,7 @@
 import { test,chromium } from "@playwright/test";
 import * as allure from "allure-js-commons";
 
-test.skip("Login test demo", async () => {
+test("Login test demo", async () => {
 
     const browser = await chromium.launch({
        //headless:false
