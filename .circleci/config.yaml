@@ -1,0 +1,41 @@
+version: 2.1
+
+
+parameters:
+  ALLURE_JOB_RUN_ID:
+    type: string
+    default: ""
+  ALLURE_USERNAME:
+    type: string
+    default: ""
+
+jobs:
+  test:
+    docker:
+
+      - image: mcr.microsoft.com/playwright:v1.49.1-noble
+    environment:
+      ALLURE_ENDPOINT: https://testing.qameta.in/
+      ALLURE_PROJECT_ID: "16449"
+      ALLURE_RESULTS: allure-results
+      ALLURE_JOB_RUN_ID: << pipeline.parameters.ALLURE_JOB_RUN_ID >>
+      ALLURE_USERNAME: << pipeline.parameters.ALLURE_USERNAME >>
+
+    steps:
+      - checkout
+      - run:
+          name: Install dependencies
+          command: npm ci
+      - run:
+          name: Download allurectl
+          command: |
+            curl -fsSL https://github.com/allure-framework/allurectl/releases/latest/download/allurectl_linux_amd64 -o allurectl
+            chmod +x allurectl
+      - run:
+          name: Run tests and stream results to Allure TestOps
+          command: ./allurectl watch -- npx playwright test --project=e2e
+
+workflows:
+  test:
+    jobs:
+      - test
