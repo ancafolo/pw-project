@@ -44,6 +44,7 @@ test ("Interactions with assertions", async ({page}) => {
     expect(result).toBeVisible();
 })
 
+
 test ("Interactions with checkboxes", async ({page}) => {
     await page.goto("https://www.testmuai.com/selenium-playground/checkbox-demo/");
     await allure.epic("Interactions");
