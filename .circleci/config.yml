@@ -1,6 +1,5 @@
 version: 2.1
 
-
 parameters:
   ALLURE_JOB_RUN_ID:
     type: string
@@ -8,24 +7,46 @@ parameters:
   ALLURE_USERNAME:
     type: string
     default: ""
+  TESTS_TYPE:
+    type: enum
+    enum: ["test/poco/", "test/attachments/", "test/unit-many/", "test/unit/", "test/"]
+    default: "test/poco/"
+  TESTS_SUCCESS:
+    type: enum
+    enum: ["always", "random", "broken", "never"]
+    default: "random"
+  TESTS_REPO_URL:
+    type: string
+    default: "https://github.com/ancafolo/pw-shards.git"
+  TESTS_REPO_BRANCH:
+    type: string
+    default: "main"
 
 jobs:
   test:
     docker:
-
-      - image: mcr.microsoft.com/playwright:v1.62.1-noble
+      - image: mcr.microsoft.com/playwright:v1.58.2-noble
     environment:
       ALLURE_ENDPOINT: https://testing.qameta.in/
       ALLURE_PROJECT_ID: "16449"
       ALLURE_RESULTS: allure-results
       ALLURE_JOB_RUN_ID: << pipeline.parameters.ALLURE_JOB_RUN_ID >>
       ALLURE_USERNAME: << pipeline.parameters.ALLURE_USERNAME >>
+      ALLURE_LAUNCH_TAGS: "circleci, playwright"
+      TESTS_TYPE: << pipeline.parameters.TESTS_TYPE >>
+      TESTS_SUCCESS: << pipeline.parameters.TESTS_SUCCESS >>
 
     steps:
-      - checkout
+      - run:
+          name: Clone test repo
+          command: |
+            git clone --depth 1 --branch "<< pipeline.parameters.TESTS_REPO_BRANCH >>" "<< pipeline.parameters.TESTS_REPO_URL >>" tests-repo
       - run:
           name: Install dependencies
-          command: npm ci
+          command: |
+            cd tests-repo
+            npm install -g pnpm
+            pnpm install --frozen-lockfile
       - run:
           name: Download allurectl
           command: |
@@ -33,7 +54,18 @@ jobs:
             chmod +x allurectl
       - run:
           name: Run tests and stream results to Allure TestOps
-          command: ./allurectl watch -- npx playwright test --project=e2e
+          command: |
+            cd tests-repo
+            # Started from TestOps (rerun / run selected tests): collect everything, the test plan filters
+            if [ -n "$ALLURE_JOB_RUN_ID" ]; then TESTS_TYPE="test/"; fi
+            export ALLURE_LAUNCH_NAME="$(date "+%Y%m%d%H%M%S") set: ${TESTS_TYPE} success: ${TESTS_SUCCESS} playwright tests (CircleCI)"
+            ../allurectl watch -- pnpm exec playwright test ${TESTS_TYPE} || true
+      - store_artifacts:
+          path: tests-repo/playwright-report
+          destination: playwright-report
+      - store_artifacts:
+          path: tests-repo/allure-results
+          destination: allure-results
 
 workflows:
   test:
